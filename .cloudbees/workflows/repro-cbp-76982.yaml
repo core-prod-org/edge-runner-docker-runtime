@@ -18,3 +18,24 @@ jobs:
         with:
           aws-region: us-east-1
           aws-access-key-id: AKIAIOSFODNN7EXAMPLE
+  wrapper-declared-omit-secret:   # wrapper declares the input (no default); caller omits the secret key
+    steps:
+      - uses: cloudbees-io/checkout@v1
+      - uses: ./.cloudbees/wrapper-declared
+        with:
+          aws-region: us-east-1
+          aws-access-key-id: AKIAIOSFODNN7EXAMPLE
+  wrapper-undeclared:             # wrapper references aws-secret-access-key without declaring it
+    steps:
+      - uses: cloudbees-io/checkout@v1
+      - uses: ./.cloudbees/wrapper-undeclared
+        with:
+          aws-region: us-east-1
+          aws-access-key-id: AKIAIOSFODNN7EXAMPLE
+  missing-secret-reference:       # secret key refers to a secret that does not exist
+    steps:
+      - uses: cloudbees-io/configure-aws-credentials@v1
+        with:
+          aws-region: us-east-1
+          aws-access-key-id: AKIAIOSFODNN7EXAMPLE
+          aws-secret-access-key: ${{ secrets.CBP_76982_DOES_NOT_EXIST }}
