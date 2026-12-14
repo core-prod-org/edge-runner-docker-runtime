@@ -1,0 +1,29 @@
+apiVersion: automation.cloudbees.io/v1alpha1
+kind: workflow
+name: repro-cbp-76982-edge
+
+# CBP-76982 throwaway. Runs the published configure-aws-credentials@v1 on a
+# self-hosted Edge Runner against a FAKE STS/OIDC endpoint started by hand on the
+# runner's machine (mock_sts.py, port 18765). No real AWS account or credentials.
+on:
+  workflow_dispatch:
+
+jobs:
+  edge-real-action:
+    runs-on: [self-hosted, jany-3]
+    env:
+      AWS_ENDPOINT_URL_STS: http://host.docker.internal:18765
+    steps:
+      # No role-duration-seconds on purpose: expect DurationSeconds=21600 at the fake STS.
+      - name: Login with the real action (OIDC role, no duration)
+        uses: cloudbees-io/configure-aws-credentials@v1
+        with:
+          aws-region: us-east-1
+          role-to-assume: arn:aws:iam::123456789012:role/repro
+          cloudbees-api-url: http://host.docker.internal:18765
+          cloudbees-api-token: fake-token
+      # Only reached if the login step succeeds: start the mock with role max 86400 to see
+      # DurationSeconds=21600 accepted and ~/.aws left behind; with 3600 the login is refused.
+      - name: Show ~/.aws
+        uses: docker://alpine:3.20
+        run: ls -la "$HOME/.aws"
