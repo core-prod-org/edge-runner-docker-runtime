@@ -13,6 +13,7 @@ on:
       - vault-actions-test
 
 permissions:
+  scm-token-org: read
   id-token: write
 
 jobs:
